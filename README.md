@@ -13,13 +13,14 @@ Host-agnostic: any coding agent that can load a `SKILL.md` (Cursor, Claude Code,
 | [`add-clerk`](add-clerk/) | Clerk auth infrastructure via the official CLI (accountless keys, public-by-default `proxy.ts`, `/sign-in` + `/sign-up`), shadcn theme when present + `clerk doctor` + build smoke | Dashboards, headers/user controls, route protection, roles, `.env.example` |
 | [`add-env`](add-env/) | Build-time env validation (`@t3-oss/env-nextjs` + zod) adopting existing `.env*` names, tracked `.env.example`, `SKIP_ENV_VALIDATION` escape hatch + build smoke | Rewriting `process.env` usages, guessing types, overwriting an existing `.env.example` |
 | [`add-seo`](add-seo/) | SEO plumbing via Next.js built-ins: `NEXT_PUBLIC_SITE_URL` in `lib/env.ts`, `lib/site.ts` config, root metadata, `sitemap.ts`, `robots.ts`, Open Graph image, `AGENTS.md` section + build smoke | Marketing copy (values marked `TODO(seo)`), JSON-LD, per-page metadata, packages, merging existing SEO config |
-| [`add-guardrails`](add-guardrails/) | Core-ESLint bans as errors: no `useEffect`/`useLayoutEffect`/`useInsertionEffect`, `process.env` only in `lib/env.ts`, features imported only via `@/features/<name>`, inline `eslint-disable` inert; `components/ui` ignored + `AGENTS.md` section + lint check | New packages, rewriting violating code, warnings, escape-hatch wrappers |
+| [`add-guardrails`](add-guardrails/) | Core-ESLint bans as errors: no `useEffect`/`useLayoutEffect`/`useInsertionEffect`, `process.env` only in `lib/env.ts`, features imported only via `@/features/<name>`, mobile-first (no `max-*:` variants or upper-bound width queries, 320px floor), inline `eslint-disable` inert; `components/ui` ignored + `AGENTS.md` section + lint check | Packages beyond `@eslint/css`, rewriting violating code, warnings, escape-hatch wrappers |
+| [`add-accessibility`](add-accessibility/) | WCAG 2.2 Level A & AA engineering workflow (build, audit, remediate, verify, pre-release, maintain), offline static/report scripts, 55-criterion ledger, primary-sourced legal reference, honest accessibility statement template, optional `a11y-toolkit` & `weAAAre` MCP integration | Blindly installing packages, fabricating test results, legal advice, certifying compliance from automated scans |
 | [`init-readme`](init-readme/) | Short high-signal `README.md` + optional `AGENTS.md` Project blurb | Badges, emoji essays, inventing product copy |
 
 Typical pipeline (run only what you need, in order):
 
 ```text
-init-next  →  add-shadcn  →  add-clerk  →  add-env  →  add-seo  →  add-guardrails  →  init-readme
+init-next  →  add-shadcn  →  add-clerk  →  add-env  →  add-seo  →  add-guardrails  →  add-accessibility  →  init-readme
 ```
 
 ## Philosophy
@@ -57,13 +58,19 @@ webskills/
   add-guardrails/
     SKILL.md
     scripts/init.sh
+  add-accessibility/
+    SKILL.md
+    scripts/
+    references/
+    templates/
+    fixtures/
   init-readme/
     SKILL.md
 ```
 
 ## Install (any host)
 
-Skills are discovered as **directories that contain `SKILL.md`**. Install each package you want as a top-level skill in your agent’s skills directory (names must stay `init-next`, `add-shadcn`, `add-clerk`, `add-env`, `add-seo`, `add-guardrails`, `init-readme`).
+Skills are discovered as **directories that contain `SKILL.md`**. Install each package you want as a top-level skill in your agent’s skills directory (names must stay `init-next`, `add-shadcn`, `add-clerk`, `add-env`, `add-seo`, `add-guardrails`, `add-accessibility`, `init-readme`).
 
 Examples:
 
@@ -75,6 +82,7 @@ ln -s "$(pwd)/add-clerk"   ~/.cursor/skills/add-clerk
 ln -s "$(pwd)/add-env"     ~/.cursor/skills/add-env
 ln -s "$(pwd)/add-seo"     ~/.cursor/skills/add-seo
 ln -s "$(pwd)/add-guardrails" ~/.cursor/skills/add-guardrails
+ln -s "$(pwd)/add-accessibility" ~/.cursor/skills/add-accessibility
 ln -s "$(pwd)/init-readme" ~/.cursor/skills/init-readme
 
 # Claude Code / generic agents dir (adjust path to your setup)
@@ -84,6 +92,7 @@ ln -s "$(pwd)/add-clerk"   ~/.agents/skills/add-clerk
 ln -s "$(pwd)/add-env"     ~/.agents/skills/add-env
 ln -s "$(pwd)/add-seo"     ~/.agents/skills/add-seo
 ln -s "$(pwd)/add-guardrails" ~/.agents/skills/add-guardrails
+ln -s "$(pwd)/add-accessibility" ~/.agents/skills/add-accessibility
 ln -s "$(pwd)/init-readme" ~/.agents/skills/init-readme
 ```
 
@@ -114,7 +123,9 @@ Project-scoped install: copy or symlink the same folders into a repo’s `.curso
 
 **add-seo** — no CLI, no packages; the script adds `NEXT_PUBLIC_SITE_URL: z.url()` to `lib/env.ts` (+ `.env.example`, `.env.local` = localhost), writes `lib/site.ts` (name from `package.json`, description as a `TODO(seo)` placeholder, explicit `routes`), replaces the untouched root `metadata` (no canonical — it would be inherited by every page), and writes `sitemap.ts`, `robots.ts`, `opengraph-image.tsx` plus a `## SEO` section in `AGENTS.md`. Requires `add-env`; aborts rather than merging existing SEO config. Templates live in [`add-seo/scripts/init.sh`](add-seo/scripts/init.sh).
 
-**add-guardrails** — no CLI, no packages; the script writes `eslint.guardrails.mjs` (core `no-restricted-imports` / `no-restricted-syntax` / `no-restricted-properties`, `noInlineConfig: true`, `components/ui/**` ignored), pushes it last in `eslint.config.mjs`, and appends a `## Guardrails` section to `AGENTS.md`. Requires `lib/env.ts` (run after `add-env`). `pnpm build` does not lint — bans bite where `pnpm lint` runs. Rules live in [`add-guardrails/scripts/init.sh`](add-guardrails/scripts/init.sh).
+**add-guardrails** — no CLI; installs `@eslint/css` (dev) so the mobile-first ban covers CSS; the script writes `eslint.guardrails.mjs` (core `no-restricted-imports` / `no-restricted-syntax` / `no-restricted-properties`, `noInlineConfig: true`, `components/ui/**` ignored), pushes it last in `eslint.config.mjs`, and appends a `## Guardrails` section to `AGENTS.md`. Requires `lib/env.ts` (run after `add-env`). `pnpm build` does not lint — bans bite where `pnpm lint` runs. Rules live in [`add-guardrails/scripts/init.sh`](add-guardrails/scripts/init.sh).
+
+**add-accessibility** — zero required dependencies, works offline; provides read-only stack/tool detection (`detect.mjs`), static HTML/JSX/TSX/CSS auditing with baseline regression diffing (`static-audit.mjs`), and a 55-criterion WCAG 2.2 Level A & AA evidence report generator (`report.mjs`). Reuses project-local Playwright/axe-core/Lighthouse when installed and optionally integrates [`kinti/a11y-toolkit`](https://github.com/kinti/a11y-toolkit) (CLI/MCP) and selective [`weAAAre/a11y-agents-kit`](https://github.com/weAAAre/a11y-agents-kit) screen-reader MCPs. Includes WCAG 2.2 engineering guidance, a primary-sourced legal reference (non-legal-advice), an honest accessibility statement template, and fixture tests (`node add-accessibility/scripts/test-fixtures.mjs`).
 
 **init-readme** — no CLI; agent writes a fixed-shape README from name + one-sentence description (+ optional extra tech).
 

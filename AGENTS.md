@@ -18,7 +18,8 @@ This repository is a **skill kit**, not an application. Host agents (Cursor, Cla
 | `add-clerk` | [add-clerk/SKILL.md](add-clerk/SKILL.md) | Clerk auth infrastructure via official CLI (+ shadcn theme when present) |
 | `add-env` | [add-env/SKILL.md](add-env/SKILL.md) | Build-time env validation (t3-env + zod) adopting existing `.env*` names |
 | `add-seo` | [add-seo/SKILL.md](add-seo/SKILL.md) | SEO plumbing via Next.js built-ins; content left as `TODO(seo)` in `lib/site.ts` |
-| `add-guardrails` | [add-guardrails/SKILL.md](add-guardrails/SKILL.md) | ESLint bans as errors: no effects, `process.env` only in `lib/env`, feature public APIs, no inline disables |
+| `add-guardrails` | [add-guardrails/SKILL.md](add-guardrails/SKILL.md) | ESLint bans as errors: no effects, `process.env` only in `lib/env`, feature public APIs, mobile-first styles, no inline disables |
+| `add-accessibility` | [add-accessibility/SKILL.md](add-accessibility/SKILL.md) | WCAG 2.2 Level A & AA engineering workflow (build, audit, remediate, verify, pre-release, maintain), offline scripts, 55-criterion ledger, legal reference, optional `a11y-toolkit` & `weAAAre` MCP integration |
 | `init-readme` | [init-readme/SKILL.md](init-readme/SKILL.md) | Minimal project README + light AGENTS.md Project blurb |
 
 Each skill is **user-invoked** (`disable-model-invocation: true`). Do not auto-run them. Flag sources of truth live in each skill’s `scripts/` when present — do not invent flags.

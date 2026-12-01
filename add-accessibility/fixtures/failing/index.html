@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+</head>
+<body>
+  <main>
+    <h1>Fixture Storefront</h1>
+    <h4>Skipped from h1 to h4</h4>
+
+    <!-- Missing image alt -->
+    <img src="/hero.jpg">
+
+    <!-- Insufficient text contrast (#999999 on #ffffff is 2.85:1) -->
+    <p style="color: #999999; background-color: #ffffff;">Low contrast helper copy.</p>
+
+    <!-- Missing form label -->
+    <form>
+      <input type="email" placeholder="Email address">
+      <button type="submit">Subscribe</button>
+    </form>
+
+    <!-- Keyboard-inaccessible clickable div -->
+    <div onclick="openDetails()">View product details</div>
+
+    <!-- Missing accessible name on icon button -->
+    <button type="button"><svg viewBox="0 0 24 24"><path d="M6 6l12 12"/></svg></button>
+
+    <!-- Broken dialog focus management & missing aria-modal / name -->
+    <div role="dialog" class="modal">
+      <p>Confirm order</p>
+      <button type="button">OK</button>
+    </div>
+
+    <!-- Missing status announcement -->
+    <div class="status-banner">Item added to cart</div>
+  </main>
+</body>
+</html>
