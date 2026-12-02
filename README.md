@@ -15,12 +15,13 @@ Host-agnostic: any coding agent that can load a `SKILL.md` (Cursor, Claude Code,
 | [`add-seo`](add-seo/) | SEO plumbing via Next.js built-ins: `NEXT_PUBLIC_SITE_URL` in `lib/env.ts`, `lib/site.ts` config, root metadata, `sitemap.ts`, `robots.ts`, Open Graph image, `AGENTS.md` section + build smoke | Marketing copy (values marked `TODO(seo)`), JSON-LD, per-page metadata, packages, merging existing SEO config |
 | [`add-guardrails`](add-guardrails/) | Core-ESLint bans as errors: no `useEffect`/`useLayoutEffect`/`useInsertionEffect`, `process.env` only in `lib/env.ts`, features imported only via `@/features/<name>`, mobile-first (no `max-*:` variants or upper-bound width queries, 320px floor), inline `eslint-disable` inert; `components/ui` ignored + `AGENTS.md` section + lint check | Packages beyond `@eslint/css`, rewriting violating code, warnings, escape-hatch wrappers |
 | [`add-accessibility`](add-accessibility/) | WCAG 2.2 Level A & AA engineering workflow (build, audit, remediate, verify, pre-release, maintain), offline static/report scripts, 55-criterion ledger, primary-sourced legal reference, honest accessibility statement template, optional `a11y-toolkit` & `weAAAre` MCP integration | Blindly installing packages, fabricating test results, legal advice, certifying compliance from automated scans |
+| [`add-cybersecurity`](add-cybersecurity/) | Read-only security audit of a Next.js App Router project: architecture and trust-boundary map, attack-surface inventory, offline static signal scanner (secret values redacted, `.env` values never read), end-to-end tracing of each candidate, classified report with P0–P3 roadmap | Editing the target, installing packages, running exploits, active scanning, or claiming a project is secure because nothing fired |
 | [`init-readme`](init-readme/) | Short high-signal `README.md` + optional `AGENTS.md` Project blurb | Badges, emoji essays, inventing product copy |
 
 Typical pipeline (run only what you need, in order):
 
 ```text
-init-next  →  add-shadcn  →  add-clerk  →  add-env  →  add-seo  →  add-guardrails  →  add-accessibility  →  init-readme
+init-next  →  add-shadcn  →  add-clerk  →  add-env  →  add-seo  →  add-guardrails  →  add-accessibility  →  add-cybersecurity  →  init-readme
 ```
 
 ## Philosophy
@@ -64,13 +65,19 @@ webskills/
     references/
     templates/
     fixtures/
+  add-cybersecurity/
+    SKILL.md
+    scripts/
+    references/
+    templates/
+    fixtures/
   init-readme/
     SKILL.md
 ```
 
 ## Install (any host)
 
-Skills are discovered as **directories that contain `SKILL.md`**. Install each package you want as a top-level skill in your agent’s skills directory (names must stay `init-next`, `add-shadcn`, `add-clerk`, `add-env`, `add-seo`, `add-guardrails`, `add-accessibility`, `init-readme`).
+Skills are discovered as **directories that contain `SKILL.md`**. Install each package you want as a top-level skill in your agent’s skills directory (names must stay `init-next`, `add-shadcn`, `add-clerk`, `add-env`, `add-seo`, `add-guardrails`, `add-accessibility`, `add-cybersecurity`, `init-readme`).
 
 Examples:
 
@@ -83,6 +90,7 @@ ln -s "$(pwd)/add-env"     ~/.cursor/skills/add-env
 ln -s "$(pwd)/add-seo"     ~/.cursor/skills/add-seo
 ln -s "$(pwd)/add-guardrails" ~/.cursor/skills/add-guardrails
 ln -s "$(pwd)/add-accessibility" ~/.cursor/skills/add-accessibility
+ln -s "$(pwd)/add-cybersecurity" ~/.cursor/skills/add-cybersecurity
 ln -s "$(pwd)/init-readme" ~/.cursor/skills/init-readme
 
 # Claude Code / generic agents dir (adjust path to your setup)
@@ -93,6 +101,7 @@ ln -s "$(pwd)/add-env"     ~/.agents/skills/add-env
 ln -s "$(pwd)/add-seo"     ~/.agents/skills/add-seo
 ln -s "$(pwd)/add-guardrails" ~/.agents/skills/add-guardrails
 ln -s "$(pwd)/add-accessibility" ~/.agents/skills/add-accessibility
+ln -s "$(pwd)/add-cybersecurity" ~/.agents/skills/add-cybersecurity
 ln -s "$(pwd)/init-readme" ~/.agents/skills/init-readme
 ```
 
@@ -126,6 +135,8 @@ Project-scoped install: copy or symlink the same folders into a repo’s `.curso
 **add-guardrails** — no CLI; installs `@eslint/css` (dev) so the mobile-first ban covers CSS; the script writes `eslint.guardrails.mjs` (core `no-restricted-imports` / `no-restricted-syntax` / `no-restricted-properties`, `noInlineConfig: true`, `components/ui/**` ignored), pushes it last in `eslint.config.mjs`, and appends a `## Guardrails` section to `AGENTS.md`. Requires `lib/env.ts` (run after `add-env`). `pnpm build` does not lint — bans bite where `pnpm lint` runs. Rules live in [`add-guardrails/scripts/init.sh`](add-guardrails/scripts/init.sh).
 
 **add-accessibility** — zero required dependencies, works offline; provides read-only stack/tool detection (`detect.mjs`), static HTML/JSX/TSX/CSS auditing with baseline regression diffing (`static-audit.mjs`), and a 55-criterion WCAG 2.2 Level A & AA evidence report generator (`report.mjs`). Reuses project-local Playwright/axe-core/Lighthouse when installed and optionally integrates [`kinti/a11y-toolkit`](https://github.com/kinti/a11y-toolkit) (CLI/MCP) and selective [`weAAAre/a11y-agents-kit`](https://github.com/weAAAre/a11y-agents-kit) screen-reader MCPs. Includes WCAG 2.2 engineering guidance, a primary-sourced legal reference (non-legal-advice), an honest accessibility statement template, and fixture tests (`node add-accessibility/scripts/test-fixtures.mjs`).
+
+**add-cybersecurity** — no CLI, no packages, read-only on the target. `detect.mjs` inventories routes, server actions, webhooks, proxy/middleware, auth and database libraries, env names, and `.env*` git status (values are never read). `static-audit.mjs` emits candidate signals across injection, authorization, Next.js, API, configuration, and supply-chain rules, each with a trace to perform; secret values are redacted. Reference checklist and report template live in `references/` and `templates/`. Self-test: `node add-cybersecurity/scripts/test-fixtures.mjs` (git-tracking tests need a non-sandboxed shell).
 
 **init-readme** — no CLI; agent writes a fixed-shape README from name + one-sentence description (+ optional extra tech).
 

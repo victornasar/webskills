@@ -20,6 +20,7 @@ This repository is a **skill kit**, not an application. Host agents (Cursor, Cla
 | `add-seo` | [add-seo/SKILL.md](add-seo/SKILL.md) | SEO plumbing via Next.js built-ins; content left as `TODO(seo)` in `lib/site.ts` |
 | `add-guardrails` | [add-guardrails/SKILL.md](add-guardrails/SKILL.md) | ESLint bans as errors: no effects, `process.env` only in `lib/env`, feature public APIs, mobile-first styles, no inline disables |
 | `add-accessibility` | [add-accessibility/SKILL.md](add-accessibility/SKILL.md) | WCAG 2.2 Level A & AA engineering workflow (build, audit, remediate, verify, pre-release, maintain), offline scripts, 55-criterion ledger, legal reference, optional `a11y-toolkit` & `weAAAre` MCP integration |
+| `add-cybersecurity` | [add-cybersecurity/SKILL.md](add-cybersecurity/SKILL.md) | Read-only Next.js App Router security audit: architecture and trust-boundary map, offline static signal scanner, end-to-end tracing of each candidate, classified report with P0–P3 roadmap. No target edits |
 | `init-readme` | [init-readme/SKILL.md](init-readme/SKILL.md) | Minimal project README + light AGENTS.md Project blurb |
 
 Each skill is **user-invoked** (`disable-model-invocation: true`). Do not auto-run them. Flag sources of truth live in each skill’s `scripts/` when present — do not invent flags.
