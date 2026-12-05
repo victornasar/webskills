@@ -21,6 +21,7 @@ This repository is a **skill kit**, not an application. Host agents (Cursor, Cla
 | `add-guardrails` | [add-guardrails/SKILL.md](add-guardrails/SKILL.md) | ESLint bans as errors: no effects, `process.env` only in `lib/env`, feature public APIs, mobile-first styles, no inline disables |
 | `add-accessibility` | [add-accessibility/SKILL.md](add-accessibility/SKILL.md) | WCAG 2.2 Level A & AA engineering workflow (build, audit, remediate, verify, pre-release, maintain), offline scripts, 55-criterion ledger, legal reference, optional `a11y-toolkit` & `weAAAre` MCP integration |
 | `add-cybersecurity` | [add-cybersecurity/SKILL.md](add-cybersecurity/SKILL.md) | Read-only Next.js App Router security audit: architecture and trust-boundary map, offline static signal scanner, end-to-end tracing of each candidate, classified report with P0–P3 roadmap. No target edits |
+| `add-pqc` | [add-pqc/SKILL.md](add-pqc/SKILL.md) | Post-quantum cryptography readiness: baseline defaults for new apps or audit of runtime/OpenSSL, TLS ownership, crypto inventory (RSA/ECDSA/JWT), hybrid KE (`X25519MLKEM768`); optional TLS probe; no secrets printed |
 | `init-readme` | [init-readme/SKILL.md](init-readme/SKILL.md) | Minimal project README + light AGENTS.md Project blurb |
 
 Each skill is **user-invoked** (`disable-model-invocation: true`). Do not auto-run them. Flag sources of truth live in each skill’s `scripts/` when present — do not invent flags.

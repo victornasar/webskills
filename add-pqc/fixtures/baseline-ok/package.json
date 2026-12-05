@@ -1,0 +1,14 @@
+{
+  "name": "add-pqc-fixture-baseline-ok",
+  "private": true,
+  "description": "add-pqc-fixture: modern engines and no classical public-key JWT pins",
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "dependencies": {
+    "next": "15.5.0",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "jose": "6.0.0"
+  }
+}
