@@ -1,6 +1,5 @@
 {
   "name": "webskills",
-  "version": "0.1.0",
   "description": "Agent skills for starting a thin Next.js App Router app and layering boring defaults on top.",
   "author": { "name": "Nasar Issa" },
   "homepage": "https://github.com/victornasar/webskills",
