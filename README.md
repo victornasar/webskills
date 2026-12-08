@@ -84,6 +84,15 @@ webskills/
 
 ## Install (any host)
 
+**Claude Code** — install as a plugin, then start a new session:
+
+```bash
+claude plugin marketplace add victornasar/webskills
+claude plugin install webskills@webskills
+```
+
+Skills are then available as `/webskills:<skill>`. Other hosts:
+
 Skills are discovered as **directories that contain `SKILL.md`**. Install each package you want as a top-level skill in your agent’s skills directory (names must stay `init-next`, `add-shadcn`, `add-clerk`, `add-env`, `add-seo`, `add-guardrails`, `add-accessibility`, `add-cybersecurity`, `add-pqc`, `init-readme`).
 
 Examples:
@@ -101,7 +110,7 @@ ln -s "$(pwd)/add-cybersecurity" ~/.cursor/skills/add-cybersecurity
 ln -s "$(pwd)/add-pqc"     ~/.cursor/skills/add-pqc
 ln -s "$(pwd)/init-readme" ~/.cursor/skills/init-readme
 
-# Claude Code / generic agents dir (adjust path to your setup)
+# Generic agents dir (adjust path to your setup)
 ln -s "$(pwd)/init-next"   ~/.agents/skills/init-next
 ln -s "$(pwd)/add-shadcn"  ~/.agents/skills/add-shadcn
 ln -s "$(pwd)/add-clerk"   ~/.agents/skills/add-clerk

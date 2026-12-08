@@ -1,0 +1,6 @@
+{
+  "name": "webskills",
+  "owner": { "name": "Nasar Issa" },
+  "metadata": { "description": "Agent skills for starting a thin Next.js App Router app and layering boring defaults on top.", "version": "0.1.0" },
+  "plugins": [ { "name": "webskills", "source": ".", "description": "Agent skills for starting a thin Next.js App Router app and layering boring defaults on top." } ]
+}
