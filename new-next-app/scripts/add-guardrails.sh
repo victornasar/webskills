@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Source of truth for add-guardrails: the ESLint ban set, its wiring, and the AGENTS.md section.
-# Invoked by the add-guardrails skill.
+# Invoked by bin/webskills.
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then

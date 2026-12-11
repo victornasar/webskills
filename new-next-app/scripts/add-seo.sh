@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Source of truth for add-seo: NEXT_PUBLIC_SITE_URL in add-env's lib/env.ts, lib/site.ts, root metadata,
-# sitemap, robots, and Open Graph image. Invoked by the add-seo skill. Next.js built-ins only; no packages.
+# sitemap, robots, and Open Graph image. Invoked by bin/webskills. Next.js built-ins only; no packages.
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then

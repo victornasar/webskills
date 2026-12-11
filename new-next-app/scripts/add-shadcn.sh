@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Source of truth for shadcn init + core component add. Invoked by the add-shadcn skill.
+# Source of truth for shadcn init + core component add. Invoked by bin/webskills.
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then
@@ -51,3 +51,26 @@ COMPONENTS=(
 )
 
 pnpm dlx shadcn@latest add "${COMPONENTS[@]}" -y -c "$TARGET"
+
+# Mount the sonner Toaster once in the root layout. Exact-match edit: a layout create-next-app or
+# shadcn no longer writes this way aborts here, so upstream drift surfaces instead of a half-edit.
+cd "$TARGET"
+if [[ -d src/app ]]; then LAYOUT=src/app/layout.tsx; else LAYOUT=app/layout.tsx; fi
+node -e '
+const fs = require("fs");
+const file = process.argv[1];
+let src = fs.readFileSync(file, "utf8");
+if (src.includes("@/components/ui/sonner")) process.exit(0);
+const BODY = "<body>{children}</body>";
+const UTILS = "import { cn } from \"@/lib/utils\";\n";
+if (src.split(BODY).length !== 2 || !src.includes(UTILS)) {
+  console.error(`add-shadcn: ${file} does not match the shadcn baseline (expected one ${BODY} and the cn import). Aborting.`);
+  process.exit(1);
+}
+src = src
+  .replace(UTILS, UTILS + "import { Toaster } from \"@/components/ui/sonner\";\n")
+  .replace(BODY, "<body>\n        {children}\n        <Toaster />\n      </body>");
+fs.writeFileSync(file, src);
+' "$LAYOUT"
+
+echo "add-shadcn: initialized components.json, added ${COMPONENTS[*]}, mounted <Toaster /> in $LAYOUT"

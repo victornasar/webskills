@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { spawnSync } = require("node:child_process");
+const { parseArgs } = require("node:util");
+
+const PKG_DIR = path.resolve(__dirname, "..");
+const KIT_DIR = path.resolve(PKG_DIR, "..");
+const SCRIPTS = path.join(PKG_DIR, "scripts");
+const HECHENT_SNIPPET = path.join(os.homedir(), "Documents/skills/hechent/templates/agents-snippet.md");
+
+// Order is the contract: add-env adopts the vars add-clerk writes, and add-seo / add-guardrails need lib/env.ts.
+const STEPS = [
+  { name: "init-next" },
+  { name: "add-shadcn", optOut: "no-shadcn" },
+  { name: "add-clerk", optOut: "no-clerk" },
+  { name: "add-env" },
+  { name: "add-seo", optOut: "no-seo", requires: ["add-env"] },
+  { name: "add-guardrails", optOut: "no-guardrails", requires: ["add-env"] },
+];
+
+// Same allowlist the init-next skill used: anything else means the directory is not greenfield.
+const ALLOWED_ENTRIES = new Set([".git", ".gitignore", ".DS_Store", ".cursor"]);
+const NPM_NAME = /^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$/;
+
+const USAGE = `usage: webskills new <dir> [--description "<one sentence>"] [--no-shadcn] [--no-clerk] [--no-seo] [--no-guardrails] [--hechent]`;
+
+function die(message, code = 2) {
+  console.error(`webskills: ${message}`);
+  process.exit(code);
+}
+
+function parse(argv) {
+  const [command, ...rest] = argv;
+  if (command === "-h" || command === "--help") {
+    console.log(USAGE);
+    process.exit(0);
+  }
+  if (command !== "new") die(`unknown command: ${command ?? "(none)"}\n${USAGE}`);
+  const options = { description: { type: "string" }, hechent: { type: "boolean" } };
+  for (const step of STEPS) if (step.optOut) options[step.optOut] = { type: "boolean" };
+  let parsed;
+  try {
+    parsed = parseArgs({ args: rest, options, allowPositionals: true, strict: true });
+  } catch (err) {
+    die(`${err.message}\n${USAGE}`);
+  }
+  const { values, positionals } = parsed;
+  if (positionals.length !== 1) die(`expected exactly one <dir>, got ${positionals.length}\n${USAGE}`);
+  if (values.description !== undefined && !values.description.trim()) die("--description is empty");
+  return { dir: positionals[0], values };
+}
+
+function planSteps(values) {
+  const steps = STEPS.filter((s) => !(s.optOut && values[s.optOut]));
+  const names = steps.map((s) => s.name);
+  for (const [i, step] of steps.entries()) {
+    for (const dep of step.requires ?? []) {
+      const at = names.indexOf(dep);
+      if (at === -1) die(`${step.name} requires ${dep}, which this flag combination turns off`);
+      if (at > i) die(`${step.name} must run after ${dep}`);
+    }
+  }
+  return steps;
+}
+
+// realpath of the nearest existing ancestor, so /tmp vs /private/tmp style symlinks compare correctly.
+function realTarget(target) {
+  const parent = path.dirname(target);
+  if (!fs.existsSync(parent)) die(`parent directory does not exist: ${parent}`);
+  return path.join(fs.realpathSync(parent), path.basename(target));
+}
+
+function guardTarget(dir) {
+  const target = realTarget(path.resolve(dir));
+  const name = path.basename(target);
+  if (!NPM_NAME.test(name)) {
+    die(`directory name must be a valid npm package name (lowercase letters, digits, dots, hyphens, underscores; start and end alphanumeric; got: ${name})`);
+  }
+  const kit = fs.realpathSync(KIT_DIR);
+  if (target === kit || target.startsWith(kit + path.sep)) die(`refusing to scaffold inside the webskills kit: ${target}`);
+  if (fs.existsSync(target)) {
+    if (!fs.statSync(target).isDirectory()) die(`target exists and is not a directory: ${target}`);
+    const extra = fs.readdirSync(target).filter((e) => !ALLOWED_ENTRIES.has(e));
+    if (extra.length) die(`target is not empty (only ${[...ALLOWED_ENTRIES].join(", ")} are allowed): found ${extra.join(", ")}`);
+  }
+  return target;
+}
+
+function requireOnPath(bin) {
+  const r = spawnSync(bin, ["--version"], { stdio: "ignore" });
+  if (r.error || r.status !== 0) die(`${bin} is required but was not found on PATH`);
+}
+
+function run(label, cmd, args, opts = {}) {
+  console.log(`\n==> ${label}`);
+  const r = spawnSync(cmd, args, { stdio: "inherit", ...opts });
+  const code = r.error ? r.error.message : r.signal ? `signal ${r.signal}` : r.status;
+  return { ok: !r.error && r.status === 0, code };
+}
+
+function writeReadme(target, steps, description) {
+  const pkg = JSON.parse(fs.readFileSync(path.join(target, "package.json"), "utf8"));
+  const ran = new Set(steps.map((s) => s.name));
+  const stack = [
+    "- Next.js App Router, TypeScript, Tailwind CSS, pnpm",
+    ran.has("add-shadcn") && "- shadcn/ui (`components/ui/`)",
+    ran.has("add-clerk") && "- Clerk auth on an unclaimed dev app; claim it with `pnpm dlx clerk@latest auth login`",
+    "- Env validation with `@t3-oss/env-nextjs` + zod (`lib/env.ts`)",
+    ran.has("add-seo") && "- SEO via Next.js metadata (`lib/site.ts`)",
+    ran.has("add-guardrails") && "- ESLint guardrails (`eslint.guardrails.mjs`), enforced by `pnpm lint`",
+  ].filter(Boolean);
+  // A TODO marker, not invented copy: the user fills it or passes --description.
+  const text = description?.trim() ?? "TODO(readme): one sentence describing the app.";
+  const values = { name: pkg.name, description: text, stack: stack.join("\n") };
+  const template = fs.readFileSync(path.join(PKG_DIR, "templates/README.md"), "utf8");
+  fs.writeFileSync(path.join(target, "README.md"), template.replace(/\{\{(\w+)\}\}/g, (_, k) => values[k]));
+  appendSection(target, `## Project\n\n${text}\n`);
+}
+
+function appendSection(target, section) {
+  const file = path.join(target, "AGENTS.md");
+  const cur = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+  const sep = cur === "" ? "" : cur.endsWith("\n") ? "\n" : "\n\n";
+  fs.writeFileSync(file, cur + sep + section);
+}
+
+function main() {
+  const { dir, values } = parse(process.argv.slice(2));
+  const steps = planSteps(values);
+  const target = guardTarget(dir);
+  requireOnPath("pnpm");
+  if (values.hechent && !fs.existsSync(HECHENT_SNIPPET)) die(`--hechent: snippet not found at ${HECHENT_SNIPPET}`);
+
+  if (!fs.existsSync(target)) fs.mkdirSync(target);
+  console.log(`webskills: creating ${target}`);
+  console.log(`webskills: steps ${steps.map((s) => s.name).join(" → ")}`);
+
+  const fail = (label, code) => die(`${label} failed (${code}). Tree left as-is at ${target}`, 1);
+
+  for (const step of steps) {
+    const r = run(step.name, "bash", [path.join(SCRIPTS, `${step.name}.sh`), target]);
+    if (!r.ok) fail(step.name, r.code);
+  }
+
+  console.log("\n==> readme");
+  writeReadme(target, steps, values.description);
+  if (values.hechent) appendSection(target, fs.readFileSync(HECHENT_SNIPPET, "utf8"));
+  console.log(`wrote README.md, AGENTS.md ## Project${values.hechent ? ", AGENTS.md Hechent snippet" : ""}`);
+
+  // pnpm build does not lint, and the guardrails only bite in lint.
+  for (const script of ["build", "lint"]) {
+    const r = run(`pnpm ${script}`, "pnpm", [script], { cwd: target });
+    if (!r.ok) fail(`pnpm ${script}`, r.code);
+  }
+
+  console.log(`\nwebskills: ready at ${target}`);
+  console.log("  pnpm build: passed");
+  console.log("  pnpm lint:  passed");
+  console.log(`  next: cd ${target} && pnpm dev`);
+}
+
+main();

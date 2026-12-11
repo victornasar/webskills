@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Source of truth for add-env: t3-env install, name-only .env* discovery, and generated files.
-# Invoked by the add-env skill. Never prints environment values.
+# Invoked by bin/webskills. Never prints environment values.
 set -euo pipefail
 
 if [[ $# -ne 1 ]]; then

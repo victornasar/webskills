@@ -1,6 +1,6 @@
 {
   "name": "webskills",
   "owner": { "name": "Nasar Issa" },
-  "metadata": { "description": "Agent skills for starting a thin Next.js App Router app and layering boring defaults on top.", "version": "0.1.0" },
-  "plugins": [ { "name": "webskills", "source": ".", "description": "Agent skills for starting a thin Next.js App Router app and layering boring defaults on top." } ]
+  "metadata": { "description": "One command to start a thin Next.js App Router app with boring defaults (proven by build and lint), plus agent skills for accessibility, security and PQC review.", "version": "0.1.0" },
+  "plugins": [ { "name": "webskills", "source": ".", "description": "One command to start a thin Next.js App Router app with boring defaults (proven by build and lint), plus agent skills for accessibility, security and PQC review." } ]
 }
